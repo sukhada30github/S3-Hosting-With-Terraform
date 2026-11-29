@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroSky — Modern Weather & Climate Dashboard</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-clear">
+
+  <!-- Dynamic Animated Weather Canvas Background -->
+  <canvas id="weather-canvas"></canvas>
+  <div class="background-overlay"></div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo">
+      <i class="fa-solid fa-cloud-sun-rain logo-icon"></i>
+      <span>Aero<strong>Sky</strong></span>
+    </div>
+
+    <!-- Search Controls -->
+    <div class="search-container">
+      <form id="search-form" autocomplete="off">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="city-input" placeholder="Search city or location..." required />
+        <button type="button" id="clear-search-btn" class="icon-btn hidden" title="Clear">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button type="submit" class="search-submit-btn">Search</button>
+      </form>
+      <button id="location-btn" class="glass-btn" title="Use current location">
+        <i class="fa-solid fa-location-crosshairs"></i>
+        <span class="btn-label">Current Location</span>
+      </button>
+    </div>
+
+    <!-- Unit Toggle -->
+    <div class="header-actions">
+      <div class="unit-toggle glass-card">
+        <button id="unit-c" class="unit-btn active">°C</button>
+        <button id="unit-f" class="unit-btn">°F</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Weather Dashboard -->
+  <main class="dashboard-container">
+    
+    <!-- Error / Alert Banner -->
+    <div id="error-banner" class="error-banner hidden">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span id="error-message">City not found. Please try another search.</span>
+      <button id="close-error-btn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Skeleton Loader -->
+    <div id="skeleton-loader" class="skeleton-grid hidden">
+      <div class="skeleton-card hero-skeleton"></div>
+      <div class="skeleton-card hourly-skeleton"></div>
+      <div class="skeleton-card details-skeleton"></div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="weather-content" class="weather-content">
+      
+      <!-- Top Row: Hero Current Weather & Highlights -->
+      <section class="hero-section">
+        
+        <!-- Primary Current Weather Card -->
+        <div class="glass-card main-weather-card">
+          <div class="card-header">
+            <div class="location-info">
+              <h1 id="city-name">--</h1>
+              <p id="current-date" class="date-text">--</p>
+            </div>
+            <div class="weather-badge" id="weather-condition-badge">
+              <span id="weather-condition">--</span>
+            </div>
+          </div>
+
+          <div class="hero-body">
+            <div class="temp-display">
+              <div id="weather-icon-container" class="weather-icon-animated">
+                <i class="fa-solid fa-sun icon-sun"></i>
+              </div>
+              <div class="temp-values">
+                <span id="current-temp" class="main-temp">--</span>
+                <span class="temp-unit">°C</span>
+              </div>
+            </div>
+
+            <div class="temp-details">
+              <p>Feels like <strong id="feels-like">--°</strong></p>
+              <div class="hi-lo-container">
+                <span><i class="fa-solid fa-arrow-up"></i> <span id="temp-max">--°</span></span>
+                <span><i class="fa-solid fa-arrow-down"></i> <span id="temp-min">--°</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Quick Search Tags -->
+        <div class="quick-cities glass-card">
+          <h3>Popular Cities</h3>
+          <div class="city-chips">
+            <button class="chip-btn" data-city="London">London</button>
+            <button class="chip-btn" data-city="New York">New York</button>
+            <button class="chip-btn" data-city="Tokyo">Tokyo</button>
+            <button class="chip-btn" data-city="Paris">Paris</button>
+            <button class="chip-btn" data-city="Mumbai">Mumbai</button>
+            <button class="chip-btn" data-city="Sydney">Sydney</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Hourly Forecast Slider -->
+      <section class="forecast-section glass-card">
+        <div class="section-title">
+          <i class="fa-regular fa-clock"></i>
+          <h2>Hourly Forecast (24 Hours)</h2>
+        </div>
+        <div id="hourly-forecast-container" class="hourly-slider">
+          <!-- Dynamically Generated Cards -->
+        </div>
+      </section>
+
+      <!-- Middle Grid: 7-Day Forecast & Detailed Weather Metrics -->
+      <section class="dashboard-grid">
+        
+        <!-- 7-Day Daily Forecast -->
+        <div class="glass-card daily-forecast-card">
+          <div class="section-title">
+            <i class="fa-regular fa-calendar-days"></i>
+            <h2>7-Day Forecast</h2>
+          </div>
+          <div id="daily-forecast-container" class="daily-list">
+            <!-- Dynamically Generated Days -->
+          </div>
+        </div>
+
+        <!-- Detailed Metrics Grid -->
+        <div class="metrics-grid">
+          
+          <!-- Air Quality Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-wind metric-icon"></i>
+              <span>Air Quality Index</span>
+            </div>
+            <div class="metric-body">
+              <div id="aqi-value" class="metric-big-val">--</div>
+              <div id="aqi-status" class="aqi-badge">Good</div>
+            </div>
+            <div class="progress-bar-container">
+              <div id="aqi-bar" class="progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Humidity Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-droplet metric-icon"></i>
+              <span>Humidity</span>
+            </div>
+            <div class="metric-body">
+              <div id="humidity-val" class="metric-big-val">--%</div>
+              <p id="dew-point" class="metric-subtext">Dew Point: --°</p>
+            </div>
+            <div class="progress-bar-container">
+              <div id="humidity-bar" class="progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Wind Speed & Direction Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-compass metric-icon"></i>
+              <span>Wind Speed & Direction</span>
+            </div>
+            <div class="metric-body wind-body">
+              <div class="compass-wrapper">
+                <i id="wind-compass-arrow" class="fa-solid fa-location-arrow compass-arrow"></i>
+              </div>
+              <div class="wind-info">
+                <div id="wind-speed-val" class="metric-big-val">-- km/h</div>
+                <p id="wind-direction-text" class="metric-subtext">Direction: --</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- UV Index Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-sun metric-icon"></i>
+              <span>UV Index</span>
+            </div>
+            <div class="metric-body">
+              <div id="uv-val" class="metric-big-val">--</div>
+              <p id="uv-status" class="metric-subtext">Low Risk</p>
+            </div>
+            <div class="progress-bar-container">
+              <div id="uv-bar" class="progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Sunrise & Sunset Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-mountain-sun metric-icon"></i>
+              <span>Sunrise & Sunset</span>
+            </div>
+            <div class="metric-body sun-times">
+              <div class="sun-item">
+                <i class="fa-solid fa-sun-plant-wilt sun-icon-up"></i>
+                <div>
+                  <span class="label">Sunrise</span>
+                  <strong id="sunrise-val">--:-- AM</strong>
+                </div>
+              </div>
+              <div class="sun-item">
+                <i class="fa-solid fa-moon sun-icon-down"></i>
+                <div>
+                  <span class="label">Sunset</span>
+                  <strong id="sunset-val">--:-- PM</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visibility Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-eye metric-icon"></i>
+              <span>Visibility</span>
+            </div>
+            <div class="metric-body">
+              <div id="visibility-val" class="metric-big-val">-- km</div>
+              <p id="visibility-status" class="metric-subtext">Clear View</p>
+            </div>
+          </div>
+
+          <!-- Atmospheric Pressure Card -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <i class="fa-solid fa-gauge-high metric-icon"></i>
+              <span>Pressure</span>
+            </div>
+            <div class="metric-body">
+              <div id="pressure-val" class="metric-big-val">-- hPa</div>
+              <p id="pressure-status" class="metric-subtext">Normal Atmosphere</p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
